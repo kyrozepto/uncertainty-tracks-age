@@ -1,0 +1,124 @@
+# F0091 -- dental retraining with a calibration split isolated from training and selection.
+#
+# Reviewer concern: every dental head selected its checkpoint on all 520 validation
+# images, and the conformal tau was then fitted on 260 of them, so internal coverage
+# was empirical rather than guaranteed. Separately, a pixel audit (N1, F0040) found
+# 12 people whose images sit in two Protocol A subsets.
+#
+# Each cell reproduces one head of the paper exactly (the gate in experiments/dental_isolated_calibration/01
+# allows differences in id, logging and split.calib_seed / split.group_file only):
+#   split.calib_seed 20261206  the same SHA-256 halving the analyses used after
+#                              training; the calibration half becomes subset `calib`,
+#                              which neither the training loop nor val_mae selection reads
+#   split.group_file           person groups from the pixel audit; each person's images
+#                              stay in the most held-out subset (test > calib > val > train)
+# The Protocol A split file on disk, and so its SHA-256, is unchanged.
+
+sweep:
+  id: F0091_isolated_calibration
+  layer: layer1
+  protocol: A
+  base: configs/models/m2_dldl_fixed.yaml
+  common_config: configs/protocol_a.yaml
+  significance: descriptive_only
+  stages: [train, predict, evaluate]
+
+  common:
+    train.epochs: 80
+    train.early_stopping_patience: 20
+    train.batch_size: 16
+    train.grad_accumulation: 2
+    train.num_processes: 2
+    train.selection_metric: val_mae
+    split.calib_seed: 20261206
+    split.group_file: configs/research/n1_assets/patient_groups.csv
+    logging.project: panocnn-exp
+    logging.group: F0091_isolated_calibration
+    eval.bootstrap_n: 1000
+    eval.bootstrap_seed: 20260808
+
+  cells:
+    - id: ISO_M2_seed42
+      base: configs/models/m2_dldl_fixed.yaml
+      overrides:
+        seed: 42
+    - id: ISO_M3_seed42
+      base: configs/models/m3_dldl_adaptive.yaml
+      overrides:
+        seed: 42
+    - id: ISO_CORAL_seed42
+      base: configs/models/m2_dldl_fixed.yaml
+      overrides:
+        seed: 42
+        model.bins.num_bins: 101
+        model.literature.kind: coral
+        model.literature.coral_bins: 101
+    - id: ISO_DEX_seed42
+      base: configs/models/m2_dldl_fixed.yaml
+      overrides:
+        seed: 42
+        model.bins.num_bins: 101
+        model.literature.kind: dex
+        model.literature.dex_bins: 101
+    - id: ISO_LAPLACE_seed42
+      base: configs/models/m2_dldl_fixed.yaml
+      overrides:
+        seed: 42
+        model.literature.kind: laplace_nll
+    - id: ISO_M2_seed1337
+      base: configs/models/m2_dldl_fixed.yaml
+      overrides:
+        seed: 1337
+    - id: ISO_M3_seed1337
+      base: configs/models/m3_dldl_adaptive.yaml
+      overrides:
+        seed: 1337
+    - id: ISO_CORAL_seed1337
+      base: configs/models/m2_dldl_fixed.yaml
+      overrides:
+        seed: 1337
+        model.bins.num_bins: 101
+        model.literature.kind: coral
+        model.literature.coral_bins: 101
+    - id: ISO_DEX_seed1337
+      base: configs/models/m2_dldl_fixed.yaml
+      overrides:
+        seed: 1337
+        model.bins.num_bins: 101
+        model.literature.kind: dex
+        model.literature.dex_bins: 101
+    - id: ISO_LAPLACE_seed1337
+      base: configs/models/m2_dldl_fixed.yaml
+      overrides:
+        seed: 1337
+        model.literature.kind: laplace_nll
+    - id: ISO_M2_seed2718
+      base: configs/models/m2_dldl_fixed.yaml
+      overrides:
+        seed: 2718
+    - id: ISO_M3_seed2718
+      base: configs/models/m3_dldl_adaptive.yaml
+      overrides:
+        seed: 2718
+    - id: ISO_CORAL_seed2718
+      base: configs/models/m2_dldl_fixed.yaml
+      overrides:
+        seed: 2718
+        model.bins.num_bins: 101
+        model.literature.kind: coral
+        model.literature.coral_bins: 101
+    - id: ISO_DEX_seed2718
+      base: configs/models/m2_dldl_fixed.yaml
+      overrides:
+        seed: 2718
+        model.bins.num_bins: 101
+        model.literature.kind: dex
+        model.literature.dex_bins: 101
+    - id: ISO_LAPLACE_seed2718
+      base: configs/models/m2_dldl_fixed.yaml
+      overrides:
+        seed: 2718
+        model.literature.kind: laplace_nll
+
+  report:
+    table: f0091_isolated_calibration

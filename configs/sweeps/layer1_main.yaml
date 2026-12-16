@@ -1,0 +1,26 @@
+# Layer 1 -- the three main scenarios (ch03:1341-1358).
+#
+# These answer the first two research questions directly, and they are the only
+# cells entitled to a significance verdict. Everything in Layer 2 is descriptive.
+
+sweep:
+  id: layer1_main
+  layer: main
+  protocol: A
+  base: configs/models/m2_dldl_fixed.yaml
+  significance: inferential
+  stages: [train, predict, evaluate]
+
+  cells:
+    - id: M1_scalar
+      base: configs/models/m1_scalar.yaml
+    - id: M2_dldl_fixed
+      base: configs/models/m2_dldl_fixed.yaml
+    - id: M3_dldl_adaptive
+      base: configs/models/m3_dldl_adaptive.yaml
+
+  # Exactly the two pre-registered pairs. panocnn.exp.sweep rejects any other
+  # pair at parse time, before a launcher can run it.
+  comparisons:
+    - {test: M2_dldl_fixed, baseline: M1_scalar}
+    - {test: M3_dldl_adaptive, baseline: M2_dldl_fixed}

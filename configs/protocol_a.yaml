@@ -1,0 +1,15 @@
+# Protocol A -- stratified 80/10/10 holdout (ch03:213-277).
+#
+# Stratification is on sex x age-quintile because the age distribution is
+# right-skewed; without it the test subset can lose its older-adult representation.
+# Seed 42, deterministic, split written once with a SHA-256 sidecar and reused by
+# every run that references it.
+#
+# On the 5,203-image population this carves 4,162 / 520 / 521.
+
+split:
+  protocol: A
+  seed: 42
+  val_frac: 0.10
+  test_frac: 0.10
+  age_buckets: 5

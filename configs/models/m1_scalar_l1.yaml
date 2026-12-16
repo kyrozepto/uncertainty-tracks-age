@@ -1,0 +1,12 @@
+# M1b -- scalar head, absolute error in years. POST-REGISTRATION (F0035).
+#
+# The matched control for M2's point term: same head as M1, same objective as
+# M2 with the distribution taken away. M1 trains a quadratic on [0, 1] ages, so
+# M2 minus M1 mixes the target with the loss. This arm separates the two.
+
+_base_: m1_scalar.yaml
+
+id: m1_scalar_l1
+
+loss:
+  name: scalar_l1

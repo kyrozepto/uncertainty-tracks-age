@@ -1,0 +1,43 @@
+# R2 -- run-to-run variance of the adaptive-sigma cell.
+#
+# A PROTOCOL EXTENSION, not part of the registered campaign. Recorded in
+# experiments/deviations.md and owned by F0011, same as R1. Run it only if
+# compute is left over after the 22 registered trainings; nothing in chapters
+# one to three depends on it.
+#
+# Why this is a separate group from R1. R1 measures the spread of three
+# trainings of `M2_dldl_fixed` and is read as *the* noise floor -- but the
+# prioritised comparison in chapter four is M3_dldl_adaptive vs M2_dldl_fixed,
+# and reading a delta of that pair against R1's spread assumes both arms are
+# equally noisy. They are not obviously so: the adaptive cell carries a
+# per-image sigma head whose initialisation and gradient path do not exist in
+# the fixed cell, so it has a source of run-to-run variation that R1 cannot
+# see. A comparison's noise term is the spread of *both* its arms.
+#
+# Two arms, one configuration, the same two seeds as R1 (1337 and 2718) so the
+# groups can be read side by side. The seed-42 arm is dropped for the reason
+# given in r1_seed_variance.yaml.
+#
+# No reference_cell and no declared_factor, so verify-isolation has nothing to
+# check -- correctly so, for the reason spelled out in r1_seed_variance.yaml:
+# seed is a LOCKED key, this group varies it deliberately, so it declares no
+# factor and carries no comparison.
+
+sweep:
+  id: R2_seed_variance_adaptive
+  layer: ablation
+  protocol: A
+  base: configs/models/m3_dldl_adaptive.yaml
+  significance: descriptive_only
+  stages: [train, predict, evaluate]
+
+  cells:
+    - id: R2_seed1337
+      overrides:
+        seed: 1337
+    - id: R2_seed2718
+      overrides:
+        seed: 2718
+
+  report:
+    table: seed_variance_adaptive

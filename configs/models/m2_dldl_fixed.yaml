@@ -1,0 +1,27 @@
+# M2 -- DLDL with a fixed distribution width.
+#
+# This is the REFERENCE CONFIGURATION. Every ablation cell in groups A1-A5 is
+# defined as a one-factor delta against this file, and panocnn.exp.isolation
+# verifies that claim by diffing resolved configs. Editing anything here shifts
+# every ablation baseline at once.
+#
+# Defaults not restated below come from panocnn/config/schema.py.
+
+id: M2_dldl_fixed
+
+model:
+  head:
+    kind: distribution
+  bins:
+    num_bins: 201          # ch03:522 -- K=201 over [0, 100], i.e. a 0.5-year grid
+  sigma:
+    mode: fixed
+    value: 2.0             # ch03 reference width
+
+loss:
+  name: dldl_joint
+  lambda_kl: 1.0           # ch03:1060 -- L = lambda_KL * KL(q||p) + |a - a_hat|
+
+# No `logging` block. A sweep names its arms from the cell id and the sweep id
+# (`panocnn.exp.runner._labelled`); a name written here would be inherited by
+# every ablation arm that bases on this file -- which is most of Layer 2.

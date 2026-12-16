@@ -1,0 +1,107 @@
+# B1 -- Published OPG Forensic Age Estimation Literature Benchmark (F0047).
+#
+# Runner    : experiments/dental_baselines/01_b1_literature_benchmark.py (Protocol A, n=521)
+#             experiments/dental_baselines/02_b1_literature_oof.py       (Protocol B, 5-fold OOF, n=5202)
+# Evaluator : panocnn/exp/literature_benchmark.py
+# Models    : panocnn/models/literature.py
+# Losses    : DasnetMultiTaskLoss, CoralOrdinalLoss, DexCrossEntropyLoss in panocnn/losses/objectives.py
+#
+# Goal: Fair, honest, publication-grade benchmark replicating eight landmark
+# OPG forensic age estimation & deep age estimation formulations on the EXACT
+# same dataset (panocnn-data-v1, n=5202, CLAHE 384x768), exact same splits,
+# exact same effective batch size (64), exact same 80-epoch budget & early
+# stopping (patience 20 on val_mae), exact same augmentation, and exact same
+# paired bootstrap + Wilcoxon evaluation against canonical M1_scalar,
+# M2_dldl_fixed, and M3_dldl_adaptive.
+#
+# Two-axis benchmark design:
+#   Axis 1 -- Published OPG Architectures:
+#     B1_DANET       : Vila-Blanco et al. (IEEE TMI, 2020) -- 5-block sequential CNN (scratch, lr=1e-3)
+#     B1_DASNET      : Vila-Blanco et al. (IEEE TMI, 2020) -- Dual-path Age + Sex multi-task CNN (scratch, lr=1e-3)
+#     B1_DENSEN      : Wang et al. (BMC Bioinformatics, 2022) -- SSR-Net 3-stage compact CNN (scratch, lr=1e-3)
+#     B1_DENTAGE     : Bizjak & Robic (J. Forensic Sci., 2024) -- ImageNet ResNet-50 + L1 regression
+#     B1_INCEPTIONV4 : Oliveira et al. (Scientific Reports, 2024) -- ImageNet Inception-V4 + L1 regression
+#     B1_RESNET_VIT  : Yeom et al. (Scientific Reports, 2023) -- ResNet-50 + 4-layer ViT hybrid + L1
+#   Axis 2 -- Controlled Formulation Comparators (same ResNeXt-50 SWSL backbone as M1/M2/M3):
+#     B1_CORAL       : Cao et al. (PRL, 2020) -- Rank-consistent ordinal regression (K=101, 100 thresholds)
+#     B1_DEX         : Rothe et al. (IJCV, 2018) -- Deep EXpectation (K=101 hard CE + softmax expectation)
+
+sweep:
+  id: B1_literature_benchmark
+  layer: layer1
+  protocol: A
+  base: configs/models/m1_scalar_l1.yaml
+  common_config: configs/protocol_a.yaml
+  significance: descriptive_only
+  stages: [train, predict, evaluate]
+
+  common:
+    seed: 42
+    train.epochs: 80
+    train.early_stopping_patience: 20
+    train.batch_size: 16
+    train.grad_accumulation: 2
+    train.num_processes: 2
+    train.selection_metric: val_mae
+    logging.project: panocnn-exp
+    logging.group: B1_literature_benchmark
+    eval.bootstrap_n: 1000
+    eval.bootstrap_seed: 20260808
+
+  cells:
+    - id: B1_DANET
+      overrides:
+        model.literature.kind: danet
+        train.optim.lr_backbone: 1.0e-3
+        train.optim.lr_head: 1.0e-3
+
+    - id: B1_DASNET
+      overrides:
+        model.literature.kind: dasnet
+        model.literature.sex_weight: 1.0
+        train.optim.lr_backbone: 1.0e-3
+        train.optim.lr_head: 1.0e-3
+
+    - id: B1_DENSEN
+      overrides:
+        model.literature.kind: densen
+        train.optim.lr_backbone: 1.0e-3
+        train.optim.lr_head: 1.0e-3
+
+    - id: B1_DENTAGE
+      overrides:
+        model.backbone.timm_name: resnet50
+        model.backbone.pretrained: true
+
+    - id: B1_INCEPTIONV4
+      overrides:
+        model.backbone.timm_name: inception_v4
+        model.backbone.pretrained: true
+
+    - id: B1_RESNET_VIT
+      overrides:
+        model.backbone.timm_name: resnet50
+        model.backbone.pretrained: true
+        model.literature.kind: resnet_vit
+        model.literature.vit_dim: 384
+        model.literature.vit_depth: 4
+        model.literature.vit_heads: 6
+        model.literature.vit_dropout: 0.1
+
+    - id: B1_CORAL
+      base: configs/models/m2_dldl_fixed.yaml
+      overrides:
+        model.bins.num_bins: 101
+        model.literature.kind: coral
+        model.literature.coral_bins: 101
+
+    - id: B1_DEX
+      base: configs/models/m2_dldl_fixed.yaml
+      overrides:
+        model.bins.num_bins: 101
+        model.literature.kind: dex
+        model.literature.dex_bins: 101
+
+  report:
+    table: b1_literature_benchmark
+    secondary_buckets: [50-60, 60+]

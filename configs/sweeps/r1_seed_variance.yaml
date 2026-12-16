@@ -1,0 +1,47 @@
+# R1 -- run-to-run variance of the reference cell.
+#
+# A PROTOCOL EXTENSION, not part of the registered campaign. Recorded in
+# experiments/deviations.md and owned by F0011. Run it only if compute is left
+# over after the 22 registered trainings; nothing in chapters one to three
+# depends on it.
+#
+# Why it is worth the two runs. ch03:1413 fixes the detectability threshold at
+# 0.14 y, derived from how wide a 95% interval for MAE is on a test subset of a
+# few hundred images. That reasoning covers sampling variation in the *test set*
+# and says nothing about variation between two trainings of the identical
+# configuration -- different initialisation of the head, different augmentation
+# draws, different non-deterministic kernel order. Every "does not shift
+# performance" reading in chapter four is a statement that a difference is
+# smaller than noise, and right now the noise term has never been measured.
+#
+# Two arms, one configuration, two seeds (1337 and 2718). The seed-42 arm was
+# dropped rather than reused from `M2_dldl_fixed`: the Layer 1 run is not
+# attachable in the sessions these groups are trained in, and a group that
+# cannot stage it stalls instead of reporting. The spread of the two MAEs is the
+# empirical floor -- a range over two runs, not a standard deviation over three,
+# so read it as a lower bound on the noise and say so in the finding.
+#
+# No reference_cell and no declared_factor, so verify-isolation has nothing to
+# check here -- and correctly so. Seed is a LOCKED key in panocnn.exp.isolation
+# precisely because varying it between two cells destroys their comparability;
+# this group varies it deliberately, which is why it declares no factor and
+# carries no comparison. Its cells are never read against an ablation arm.
+
+sweep:
+  id: R1_seed_variance
+  layer: ablation
+  protocol: A
+  base: configs/models/m2_dldl_fixed.yaml
+  significance: descriptive_only
+  stages: [train, predict, evaluate]
+
+  cells:
+    - id: R1_seed1337
+      overrides:
+        seed: 1337
+    - id: R1_seed2718
+      overrides:
+        seed: 2718
+
+  report:
+    table: seed_variance

@@ -1,0 +1,9 @@
+# Installed on Kaggle on top of the preinstalled torch/CUDA stack.
+# Deliberately does NOT pin torch: Kaggle's image ships a matched torch/CUDA pair
+# and reinstalling it is the fastest way to break the runtime.
+timm>=0.9
+accelerate>=0.27
+albumentations>=1.4
+opencv-python-headless>=4.8
+PyYAML>=6.0
+wandb>=0.16

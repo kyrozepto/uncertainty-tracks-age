@@ -1,0 +1,19 @@
+{
+  "source": "result/nb18/openbhb_pack/openbhb/metadata.csv",
+  "source_sha256": "26907361cd29db32aa1ba6ad042b8b5b99fabf47407de7a065b84accd214aa7e",
+  "seed": 42,
+  "ratios": [
+    0.7,
+    0.1,
+    0.2
+  ],
+  "counts": {
+    "external_test": 395,
+    "internal_test": 362,
+    "fit": 2257,
+    "cal": 650,
+    "tune": 319,
+    "excluded_duplicate": 1
+  },
+  "sha256": "0d1156509c8dc4abdffe3bbbb2e54baf73eb267afbc7a873f7b4b88a127f884a"
+}
