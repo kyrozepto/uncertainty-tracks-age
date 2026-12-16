@@ -1,6 +1,6 @@
 """Confidence intervals for descriptive results that the registered analyses report as points.
 
-  mechanism   R2 of ln u on predicted age and partial Spearman of |e| and u (Table II)
+  mechanism   R2 of ln u on predicted age and partial Spearman of |e| and u (Table III)
   bands       coverage and mean width by true-age band (Fig. 4)
   threshold   decisions at the 18-year threshold by the dental refits, with counts
 

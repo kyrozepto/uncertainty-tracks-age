@@ -14,12 +14,12 @@ panocnn/d2/analysis.py                 interval procedure used by every analysis
 configs/                               training recipes
 protocols/                             hash locks checked by the registered analyses
 experiments/
-  width_simulation/                    simulation and gradient analysis (Section III, Fig. 2)
+  width_simulation/                    simulation and gradient analysis (Section V, Fig. 2)
   dental_baselines/                    dental CORAL and DEX heads, seed-42 outputs, BRAR inference
   brain_mri/                           brain MRI packing, training, analysis and ensembles
   dental_seeds/                        dental seeds 1337 and 2718, main-fit analysis
   laplace_e2e/                         end-to-end Laplace heads
-  dental_isolated_calibration/         dental refits with isolated calibration (Tables III and IV)
+  dental_isolated_calibration/         dental refits with isolated calibration (Tables III to VI)
   brain_beta_nll/                      beta-NLL brain head
 analysis/                              robustness checks, rotation, power, older adults
 figures/                               figure scripts
@@ -35,10 +35,10 @@ tests/
 | Fig. 3 | `figures/make_fig3.py` | `nb17`, `nb18` |
 | Fig. 4 | `analysis/reporting_intervals.py`, then `figures/make_figs.py`, output `fig4_band_coverage_width` | `nb17`, `nb18`, `nb19` |
 | Not in the paper | `figures/make_figs.py`, output `fig5_replication_referral` | `nb17`, `nb18`, `nb19`, `nb21`, `nb23` |
-| Tables II to IV, dental refits | `experiments/dental_isolated_calibration/02_isolated_calibration_analysis.py`, `analysis/revision_checks.py` | `nb17`, `nb18`, `nb19`, `nb21`, `nb22` |
-| Tables II to IV, brain heads | `experiments/brain_mri/03_d2_analysis.py`, `experiments/brain_beta_nll/02_f0092_analysis.py`, `analysis/sensitivity.py`, `analysis/rotation.py`, `analysis/beta_extras.py` | `nb18`, `nb21`, `nb23` |
-| Confidence intervals in Table II, Fig. 4 and the 18-year analysis | `analysis/reporting_intervals.py` | `nb17`, `nb18`, `nb19`, `nb22`, `nb23` |
-| Table IV, flexible age-only and age + uncertainty comparison | `analysis/flexible_audit.py`, with `--matched` for equal external coverage | `nb18`, `nb22`, `nb23` |
+| Tables III to VI, dental refits | `experiments/dental_isolated_calibration/02_isolated_calibration_analysis.py`, `analysis/revision_checks.py` | `nb17`, `nb18`, `nb19`, `nb21`, `nb22` |
+| Tables III to VI, brain heads | `experiments/brain_mri/03_d2_analysis.py`, `experiments/brain_beta_nll/02_f0092_analysis.py`, `analysis/sensitivity.py`, `analysis/rotation.py`, `analysis/beta_extras.py` | `nb18`, `nb21`, `nb23` |
+| Confidence intervals in Table III, Fig. 4 and the 18-year analysis | `analysis/reporting_intervals.py` | `nb17`, `nb18`, `nb19`, `nb22`, `nb23` |
+| Table VI, flexible age-only and age + uncertainty comparison | `analysis/flexible_audit.py`, with `--matched` for equal external coverage | `nb18`, `nb22`, `nb23` |
 | Positive controls for that comparison | `analysis/flexible_audit.py --control` | none, simulated |
 | Power and error rate of the rotated rule | `analysis/rotation_validation.py` | none, simulated |
 | Fit of the width theory to the trained heads | `analysis/width_theory_check.py` | `nb18`, `nb22` |

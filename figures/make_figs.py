@@ -84,7 +84,7 @@ def fig4() -> None:
         ("Dental, internal test (n=521)", "dental_internal"),
         ("Dental, external BRAR (n=988)", "dental_external"),
         ("Brain MRI, internal test (n=362)", "brain_internal"))]
-    fig, ax = plt.subplots(2, 3, figsize=(S.TWO_COL, 2.95))
+    fig, ax = plt.subplots(2, 3, figsize=(S.TWO_COL, 2.8))
     for j, (title, tab) in enumerate(cols):
         for dx, scale in ((-0.16, "abs"), (0.0, "age_only"), (0.16, "u")):
             pts = {r["band"]: r for r in tab if r["scale"] == scale}
@@ -99,14 +99,15 @@ def fig4() -> None:
         ax[0, j].axhline(90, color=INK2, lw=0.6, ls=(0, (1, 2)), zorder=1)
         ax[0, j].set_title(title, loc="left")
         ax[0, j].set_ylim(27, 103)
+        ax[0, j].set_yticks([40, 60, 80, 100])
         for k in (0, 1):
             ax[k, j].set_xticks(range(len(BANDS)))
             ax[k, j].set_xlim(-0.4, len(BANDS) - 0.6)
             S.panel_label(ax[k, j], "abcdef"[3 * k + j], x=-0.2, y=1.03)
         ax[0, j].set_xticklabels([])
         ax[1, j].set_xticklabels([f"{b}\n{ns.get(b, '–')}" for b in BANDS], fontsize=6.5)
-    ax[0, 0].set_ylabel("Coverage at 90% (%)")
-    ax[1, 0].set_ylabel("Mean interval width (y)")
+    ax[0, 0].set_ylabel("Coverage (%)")
+    ax[1, 0].set_ylabel("Mean width (y)")
     ax[1, 1].set_xlabel(r"True-age band (y) and $n$ per band")
     ax[0, 2].text(3.5, 90.8, "nominal", color=INK2, fontsize=6.5, ha="right", va="bottom")
     h, l = ax[0, 0].get_legend_handles_labels()
