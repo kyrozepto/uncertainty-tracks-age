@@ -1,0 +1,25 @@
+# M1 -- scalar regression anchor.
+#
+# The comparison point for every other model. One sigmoid-bounded output mapped
+# to [0, 100] years, trained with Smooth-L1 on the normalised residual.
+#
+# Note (ch03:702-704): because both u and u* lie in [0, 1], the residual never
+# exceeds beta = 1, so Smooth-L1's linear branch never activates and the anchor
+# is in practice a pure quadratic loss. beta is left at 1.0 anyway -- changing it
+# would move the baseline that every comparison is measured against.
+
+id: M1_scalar
+
+model:
+  head:
+    kind: scalar
+  sigma:
+    mode: none
+
+loss:
+  name: scalar_regression
+  smooth_l1_beta: 1.0
+
+# No `logging` block. A sweep names its arms from the cell id and the sweep id
+# (`panocnn.exp.runner._labelled`); a name written here would be inherited by
+# every ablation arm that bases on this file.

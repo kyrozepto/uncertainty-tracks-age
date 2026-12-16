@@ -1,0 +1,52 @@
+# F0090 -- end-to-end heteroscedastic Laplace NLL baseline for the TMI uncertainty audit.
+#
+# Reviewer question: is the age-tracking of the uncertainty feature an artefact of
+# heads whose width is a by-product (DLDL, CORAL, DEX) or of a stop-gradient
+# likelihood head (OpenBHB `laplace`)? This arm trains the location and the log
+# scale jointly by ln b + |a - a_hat| / b, with no stop-gradient and no L1 term
+# (Kendall and Gal, 2017), on the B1_CORAL / B1_DEX recipe: same ResNeXt-50
+# backbone, head MLP, optimiser, schedule, batch, augmentation, epochs and
+# checkpoint rule. Only model.literature.kind and the seed differ.
+#
+# The audit feature is the predicted Laplace SD sqrt(2) b, exported as `s`.
+
+sweep:
+  id: F0090_laplace_nll
+  layer: layer1
+  protocol: A
+  base: configs/models/m1_scalar_l1.yaml
+  common_config: configs/protocol_a.yaml
+  significance: descriptive_only
+  stages: [train, predict, evaluate]
+
+  common:
+    train.epochs: 80
+    train.early_stopping_patience: 20
+    train.batch_size: 16
+    train.grad_accumulation: 2
+    train.num_processes: 2
+    train.selection_metric: val_mae
+    logging.project: panocnn-exp
+    logging.group: F0090_laplace_nll
+    eval.bootstrap_n: 1000
+    eval.bootstrap_seed: 20260808
+
+  cells:
+    - id: H1_LAPLACE_seed42
+      base: configs/models/m2_dldl_fixed.yaml
+      overrides:
+        seed: 42
+        model.literature.kind: laplace_nll
+    - id: H1_LAPLACE_seed1337
+      base: configs/models/m2_dldl_fixed.yaml
+      overrides:
+        seed: 1337
+        model.literature.kind: laplace_nll
+    - id: H1_LAPLACE_seed2718
+      base: configs/models/m2_dldl_fixed.yaml
+      overrides:
+        seed: 2718
+        model.literature.kind: laplace_nll
+
+  report:
+    table: f0090_laplace_nll

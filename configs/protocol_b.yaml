@@ -1,0 +1,17 @@
+# Protocol B -- 5-fold out-of-fold validation (ch03:279-301).
+#
+# Each image is held out exactly once, so concatenating the held-out predictions
+# gives an OOF set at full population size (n = 5,203).
+#
+# Fold assignment must be identical across every model being compared, and the
+# seed must match -- that pairing is the prerequisite for the paired bootstrap
+# and Wilcoxon tests. panocnn.exp.sweep checks it rather than assuming it.
+#
+# One run trains one fold: set split.fold on the command line or via a sweep matrix.
+
+split:
+  protocol: B
+  seed: 42
+  n_folds: 5
+  age_buckets: 5
+  fold: 0

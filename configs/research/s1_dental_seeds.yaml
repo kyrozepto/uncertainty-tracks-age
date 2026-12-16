@@ -1,0 +1,64 @@
+# S1 -- dental multi-seed replication of the TMI uncertainty audit (F0049).
+#
+# CORAL and DEX at training seeds 1337 and 2718. The recipe is copied from
+# configs/research/b1_literature_benchmark.yaml (cells B1_CORAL, B1_DEX, seed 42)
+# and must stay identical to it except for `seed`: the frozen F0049 runner checks
+# that the resolved configs differ in `seed` (and the logging group) alone.
+#
+# The DLDL arms need no training here: M2 at seeds 1337/2718 is R1 (F0011,
+# kernel panocnn-nb2-train12-r1-seed1337-r1-seed2718) and M3 at seeds 1337/2718
+# is R2 (F0018, kernel panocnn-nb2-train14-r2-3-seed1337-r2-3-seed2718).
+
+sweep:
+  id: S1_dental_seeds
+  layer: layer1
+  protocol: A
+  base: configs/models/m1_scalar_l1.yaml
+  common_config: configs/protocol_a.yaml
+  significance: descriptive_only
+  stages: [train, predict, evaluate]
+
+  common:
+    train.epochs: 80
+    train.early_stopping_patience: 20
+    train.batch_size: 16
+    train.grad_accumulation: 2
+    train.num_processes: 2
+    train.selection_metric: val_mae
+    logging.project: panocnn-exp
+    logging.group: S1_dental_seeds
+    eval.bootstrap_n: 1000
+    eval.bootstrap_seed: 20260808
+
+  cells:
+    - id: S1_CORAL_seed1337
+      base: configs/models/m2_dldl_fixed.yaml
+      overrides:
+        seed: 1337
+        model.bins.num_bins: 101
+        model.literature.kind: coral
+        model.literature.coral_bins: 101
+    - id: S1_CORAL_seed2718
+      base: configs/models/m2_dldl_fixed.yaml
+      overrides:
+        seed: 2718
+        model.bins.num_bins: 101
+        model.literature.kind: coral
+        model.literature.coral_bins: 101
+    - id: S1_DEX_seed1337
+      base: configs/models/m2_dldl_fixed.yaml
+      overrides:
+        seed: 1337
+        model.bins.num_bins: 101
+        model.literature.kind: dex
+        model.literature.dex_bins: 101
+    - id: S1_DEX_seed2718
+      base: configs/models/m2_dldl_fixed.yaml
+      overrides:
+        seed: 2718
+        model.bins.num_bins: 101
+        model.literature.kind: dex
+        model.literature.dex_bins: 101
+
+  report:
+    table: s1_dental_seeds

@@ -1,0 +1,31 @@
+# M3 with the width's upper bound moved to the value A3 shows to be slack.
+#
+# Differs from m3_dldl_adaptive.yaml in `model.sigma.max` alone, so this file
+# resolves to exactly the configuration `A3_max8` already ran under: `id` is
+# excluded from the config hash (panocnn/config/loader.py:347), so the two hash
+# identically and A7's reference arm can reuse that run rather than retrain it.
+#
+# Exists as a base config rather than as a per-cell override because A7 varies
+# `bins` *underneath* this bound. Against m3_dldl_adaptive an A7 arm would move
+# both `bins` and `sigma_max`, and panocnn/exp/isolation.py would report it
+# confounded -- the same reason A6 bases on m3_dldl_adaptive rather than on the
+# M2 reference.
+#
+# 8.0 is not a free choice. F0005 measures `0.0%` saturation at this bound with
+# the widest observed prediction at `6.1132`, so it is the smallest bound known
+# to leave the width unconstrained. The bias initialisation moves with the bound
+# by construction -- v0 = 1.5/(max-0.5) = 0.2, bias = ln(0.2/0.8) = -1.3863 --
+# so a fresh model still predicts sigma near 2.0, as every other adaptive cell
+# does. Confirm with `doctor`.
+
+_base_: m3_dldl_adaptive.yaml
+
+id: M3_dldl_adaptive_max8
+
+model:
+  sigma:
+    max: 8.0
+
+# No `logging` block, for the reason m2_dldl_fixed.yaml gives: an arm that based
+# on this file would otherwise report under this model's name inside a group it
+# is not part of.

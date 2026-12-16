@@ -1,0 +1,27 @@
+# M3 -- DLDL with a learned, per-image distribution width.
+#
+# Differs from the reference (M2) in the width mode alone. The sigma branch reads
+# the same pooled feature as the distribution head, so there is no second
+# backbone pass (ch03:706).
+
+_base_: m2_dldl_fixed.yaml
+
+id: M3_dldl_adaptive
+
+model:
+  sigma:
+    mode: adaptive
+    min: 0.5               # ch03:594 -- sigma in [0.5, 5.0]
+    max: 5.0
+    init: 2.0              # ch03:598 -- v0 = 1.5/4.5 = 0.3333, bias init = ln 0.5 = -0.6931,
+                           # so a fresh model predicts sigma near 2.0 before any training
+    hidden: 128
+    depth: 2
+
+loss:
+  lambda_sigma: 0.05       # ch03:1081 -- log-space anchoring toward sigma_prior
+  sigma_prior: 2.0
+
+# No `logging` block. A sweep names its arms from the cell id and the sweep id
+# (`panocnn.exp.runner._labelled`); a name written here would be inherited by
+# every ablation arm that bases on this file.
